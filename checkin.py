@@ -556,15 +556,28 @@ def main():
     push_service = PushService(config if "config" in locals() else "")
     push_service.send(title, content)
 
-    # Healthchecks 死人开关：每次执行后发送ping请求，如果没收到请求Healthchecks会报警
+    # Healthchecks 监控：所有账号都签到成功/重复才算正常，否则 ping /fail 立即报警
     hc_url = os.environ.get("HEALTHCHECKS_URL", "")
     if hc_url:
         try:
-            requests.get(hc_url, timeout=10)
-            logger.info(f"{LogEmoji.SUCCESS} Healthchecks ping 发送成功")
-        except Exception:
-            logger.warning(f"{LogEmoji.WARNING} Healthchecks ping 发送失败")
-            
+            all_ok = False
+            if "checker" in locals():
+                # 每个账号(cookie)只要有任意一个域名签到成功或重复即算通过
+                ok_cookies = {
+                    r.cookie_index
+                    for r in checker.results
+                    if r.code in (CheckinStatus.SUCCESS, CheckinStatus.REPEAT)
+                }
+                all_ok = len(ok_cookies) >= len(config.COOKIES)
+            if all_ok:
+                requests.get(hc_url, timeout=10)
+                logger.info(f"{LogEmoji.SUCCESS} Healthchecks ping 发送成功")
+            else:
+                requests.get(f"{hc_url}/fail", timeout=10)
+                logger.warning(f"{LogEmoji.WARNING} 有账号未签到成功，已发送 Healthchecks fail 报警")
+        except Exception as e:
+            logger.warning(f"{LogEmoji.WARNING} Healthchecks ping 发送失败: {e}")
+    
     logger.info(f"{LogEmoji.END} 签到完成")
 
 
