@@ -568,7 +568,7 @@ def main():
                     for r in checker.results
                     if r.code in (CheckinStatus.SUCCESS, CheckinStatus.REPEAT)
                 }
-                all_ok = len(ok_cookies) >= len(config.COOKIES)
+                all_ok = len(ok_cookies) >= len(config.cookies_list)
             if all_ok:
                 requests.get(hc_url, timeout=10)
                 logger.info(f"{LogEmoji.SUCCESS} Healthchecks ping 发送成功")
