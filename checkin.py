@@ -105,8 +105,8 @@ class Config:
     DEFAULT_VERBOSE = False
 
     """默认域名"""
-    # "glados-facility.com", "glados.cloud", "glados.one", "glados.network", 
-    DOMAINS = ["glados.space", "railgun.info"]
+    # "glados.space", "glados-facility.com", "glados.cloud", "glados.one", "glados.network", 
+    DOMAINS = ["railgun.info"]
 
     """兑换计划列表"""
     EXCHANGE_PLANS = {
